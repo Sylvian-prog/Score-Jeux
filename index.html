@@ -1066,29 +1066,239 @@
             font-weight: 700;
         }
 
-        /* Victory */
-        .victory-card { text-align: center; }
-        .winner-avatars-wrap {
+        /* Victory & Podium */
+        .modal.victory-card {
+            max-width: 520px;
+            text-align: center;
+            padding: 22px 18px 18px;
+            overflow-x: hidden;
+        }
+        .victory-kicker {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fbbf24;
+            margin-bottom: 4px;
+        }
+        .victory-headline {
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1.15;
+            text-wrap: balance;
+            margin-bottom: 4px;
+        }
+        .victory-sub {
+            color: var(--muted);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 14px;
+        }
+        .victory-sub strong {
+            color: #fcd34d;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .podium-stage {
+            position: relative;
             display: flex;
+            align-items: flex-end;
             justify-content: center;
             gap: 10px;
-            margin: 8px auto 12px;
-            flex-wrap: wrap;
+            padding: 26px 4px 0;
+            margin: 2px 0 14px;
         }
-        .winner-avatar {
+        .podium-stage::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .podium-slot {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 0;
+            max-width: 158px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: podiumRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .podium-slot.rank-3 { animation-delay: 0.05s; }
+        .podium-slot.rank-2 { animation-delay: 0.14s; }
+        .podium-slot.rank-1 {
+            animation-delay: 0.24s;
+            flex: 1.18;
+            max-width: 178px;
+        }
+        @keyframes podiumRise {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .podium-slot { animation: none; }
+        }
+
+        .podium-avatar-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .podium-crown {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 24px;
+            filter: drop-shadow(0 3px 8px rgba(251, 191, 36, 0.55));
+            pointer-events: none;
+            z-index: 3;
+        }
+        .podium-avatar {
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+        .podium-slot.rank-1 .podium-avatar {
+            width: 96px;
+            height: 96px;
+            font-size: 46px;
+            border: 3.5px solid #fbbf24;
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18), 0 14px 28px rgba(0, 0, 0, 0.5);
+        }
+        .podium-slot.rank-2 .podium-avatar {
+            width: 74px;
+            height: 74px;
+            font-size: 36px;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.14), 0 10px 22px rgba(0, 0, 0, 0.42);
+        }
+        .podium-slot.rank-3 .podium-avatar {
+            width: 68px;
+            height: 68px;
+            font-size: 32px;
+            border: 3px solid #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15), 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        .podium-avatar-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .podium-slot.rank-1 .podium-avatar-group .podium-avatar {
             width: 72px;
             height: 72px;
-            border-radius: 20px;
-            font-size: 38px;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+            font-size: 34px;
         }
+        .podium-slot.rank-2 .podium-avatar-group .podium-avatar,
+        .podium-slot.rank-3 .podium-avatar-group .podium-avatar {
+            width: 56px;
+            height: 56px;
+            font-size: 26px;
+        }
+        .podium-avatar-group .podium-avatar:not(:first-child) {
+            margin-left: -16px;
+        }
+
+        .podium-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 4px;
+            line-height: 1.25;
+        }
+        .podium-slot.rank-1 .podium-name {
+            font-size: 15px;
+            color: #fef3c7;
+        }
+        .podium-score {
+            font-size: 12px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--muted);
+            margin: 2px 0 8px;
+        }
+        .podium-slot.rank-1 .podium-score {
+            font-size: 14px;
+            color: #fcd34d;
+        }
+
+        .podium-step {
+            width: 100%;
+            border-radius: 14px 14px 6px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: none;
+        }
+        .podium-slot.rank-1 .podium-step {
+            height: 90px;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.34) 0%, rgba(180, 83, 9, 0.16) 100%);
+            border-top: 3px solid #fbbf24;
+        }
+        .podium-slot.rank-2 .podium-step {
+            height: 66px;
+            background: linear-gradient(180deg, rgba(203, 213, 225, 0.24) 0%, rgba(100, 116, 139, 0.12) 100%);
+            border-top: 3px solid #cbd5e1;
+        }
+        .podium-slot.rank-3 .podium-step {
+            height: 48px;
+            background: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(120, 53, 15, 0.12) 100%);
+            border-top: 3px solid #d97706;
+        }
+        .podium-rank-num {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: flex-start;
+        }
+        .podium-rank-num sup {
+            font-size: 12px;
+            font-weight: 800;
+            margin-left: 1px;
+            margin-top: 2px;
+        }
+        .podium-slot.rank-1 .podium-rank-num { color: #fde68a; font-size: 34px; }
+        .podium-slot.rank-2 .podium-rank-num { color: #e2e8f0; }
+        .podium-slot.rank-3 .podium-rank-num { color: #fdba74; font-size: 24px; }
+
+        @media (max-width: 420px) {
+            .podium-stage { gap: 6px; padding-top: 24px; }
+            .podium-slot.rank-1 .podium-avatar { width: 82px; height: 82px; font-size: 40px; }
+            .podium-slot.rank-2 .podium-avatar { width: 64px; height: 64px; font-size: 30px; }
+            .podium-slot.rank-3 .podium-avatar { width: 58px; height: 58px; font-size: 28px; }
+            .podium-slot.rank-1 .podium-avatar-group .podium-avatar { width: 58px; height: 58px; font-size: 26px; }
+            .podium-slot.rank-2 .podium-avatar-group .podium-avatar,
+            .podium-slot.rank-3 .podium-avatar-group .podium-avatar { width: 46px; height: 46px; font-size: 22px; }
+            .podium-slot.rank-1 .podium-step { height: 78px; }
+            .podium-slot.rank-2 .podium-step { height: 58px; }
+            .podium-slot.rank-3 .podium-step { height: 44px; }
+        }
+
         .victory-ranking {
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.5);
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 8px;
-            margin: 14px 0 6px;
-            max-height: 220px;
+            margin: 4px 0 6px;
+            max-height: 165px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -1099,12 +1309,19 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 7px 10px;
+            padding: 6px 10px;
             border-radius: 9px;
             font-size: 13px;
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            background: rgba(30, 41, 59, 0.55);
         }
-        .victory-rank-row.first { background: var(--amber-soft); color: #fcd34d; }
+        .victory-rest-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+        }
 
         .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
         .confetti { position: absolute; top: -14px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
@@ -1316,7 +1533,10 @@
         <section class="card" aria-label="Classement des joueurs">
             <div class="card-header">
                 <h2 class="card-title">🏆 Classement <span style="font-size:11px; color:var(--muted); font-weight:600;">(touchez un joueur pour le modifier)</span></h2>
-                <span class="badge" id="game-target-badge">Objectif : 200 pts</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="btn-header hidden" id="btn-show-podium" style="padding:5px 9px; border-color:rgba(251,191,36,0.45); color:#fde68a;">🏆 Podium</button>
+                    <span class="badge" id="game-target-badge">Objectif : 200 pts</span>
+                </div>
             </div>
             <div class="table-wrap">
                 <table>
@@ -1515,16 +1735,16 @@
         </div>
     </div>
 
-    <!-- MODALE VICTOIRE -->
+    <!-- MODALE VICTOIRE & PODIUM -->
     <div id="victory-modal" class="modal-backdrop hidden" data-close-backdrop="victory-modal">
         <div class="modal victory-card">
-            <div id="winner-avatars-wrap" class="winner-avatars-wrap"></div>
-            <div class="badge badge-amber" id="victory-badge" style="margin-bottom:6px;">PARTIE TERMINÉE !</div>
-            <h2 id="winner-name" style="font-size:23px; font-weight:900;">Joueur 1</h2>
-            <p style="color:var(--muted); font-size:15px;">
-                <span id="winner-verb">remporte la partie avec</span> <strong id="winner-score" style="color:#fcd34d; font-size:19px;">0</strong> pts !
+            <div class="victory-kicker" id="victory-badge">Partie terminée</div>
+            <h2 id="winner-name" class="victory-headline">Joueur 1</h2>
+            <p class="victory-sub">
+                <span id="winner-verb">remporte la partie avec</span> <strong id="winner-score">0</strong> pts <span id="winner-rounds"></span>
             </p>
-            <div id="victory-ranking" class="victory-ranking"></div>
+            <div id="victory-podium" class="podium-stage" aria-label="Podium final"></div>
+            <div id="victory-ranking" class="victory-ranking hidden"></div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" id="btn-victory-rematch">Revanche</button>
                 <button type="button" class="btn btn-primary" id="btn-victory-setup">Nouvelle config</button>
@@ -2584,6 +2804,10 @@
                 var badge = document.getElementById('game-target-badge');
                 badge.textContent = (isSkyjo ? 'Limite : ' : 'Objectif : ') + state.targetScore + ' pts';
                 badge.classList.toggle('badge-emerald', isSkyjo);
+                var totalsNow = getTotals();
+                var isGameFinished = state.rounds.length > 0 && Math.max.apply(null, totalsNow) >= state.targetScore;
+                var podiumBtn = document.getElementById('btn-show-podium');
+                if (podiumBtn) podiumBtn.classList.toggle('hidden', !isGameFinished);
                 document.getElementById('current-round-num').textContent = String(state.rounds.length + 1);
                 renderRanking();
                 renderInputs();
@@ -3226,43 +3450,95 @@
                 showToast('Revanche lancée !');
             }
 
+            function openVictoryPodium(recordInHof) {
+                var ranked = getRankedPlayers();
+                var winners = ranked.filter(function (p) { return p.rank === 1; });
+                var isTie = winners.length > 1;
+
+                if (recordInHof) {
+                    recordVictoryInHallOfFame(winners, state.players.length, state.rounds.length);
+                }
+
+                document.getElementById('victory-badge').textContent = isTie ? 'Égalité en tête' : 'Partie terminée';
+                document.getElementById('winner-name').textContent = winners.map(function (w) { return w.name; }).join(' & ');
+                document.getElementById('winner-verb').textContent = isTie ? 'terminent ex-aequo avec' : 'remporte la partie avec';
+                document.getElementById('winner-score').textContent = String(winners[0].total);
+                document.getElementById('winner-rounds').textContent = state.rounds.length > 0
+                    ? ('· ' + state.rounds.length + ' manche' + (state.rounds.length > 1 ? 's' : ''))
+                    : '';
+
+                // Construction du podium (Top 3 rangs : 2e à gauche, 1er au centre, 3e à droite)
+                var g1 = ranked.filter(function (p) { return p.rank === 1; });
+                var g2 = ranked.filter(function (p) { return p.rank === 2; });
+                var g3 = ranked.filter(function (p) { return p.rank === 3; });
+                var rest = ranked.filter(function (p) { return p.rank > 3; });
+
+                var slots = [];
+                if (g2.length > 0) slots.push({ rank: 2, players: g2 });
+                if (g1.length > 0) slots.push({ rank: 1, players: g1 });
+                if (g3.length > 0) slots.push({ rank: 3, players: g3 });
+
+                var crownSvg = '<svg class="podium-crown" viewBox="0 0 36 24" aria-hidden="true">' +
+                    '<path d="M3 20L6 7l7 6 5-9 5 9 7-6 3 13H3z" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.6" stroke-linejoin="round"/>' +
+                    '<circle cx="18" cy="4" r="2.2" fill="#fef3c7"/>' +
+                    '<circle cx="6" cy="7" r="1.8" fill="#fef3c7"/>' +
+                    '<circle cx="30" cy="7" r="1.8" fill="#fef3c7"/>' +
+                '</svg>';
+
+                document.getElementById('victory-podium').innerHTML = slots.map(function (slot) {
+                    var isMulti = slot.players.length > 1;
+                    var avatarsHtml = slot.players.slice(0, 3).map(function (pl) {
+                        return renderAvatarBox(pl, 'podium-avatar');
+                    }).join('');
+                    var namesText = slot.players.map(function (pl) { return pl.name; }).join(' & ');
+                    var ptsText = slot.players[0].total + ' pts';
+                    var suffix = (slot.rank === 1) ? 'er' : 'e';
+
+                    return (
+                        '<div class="podium-slot rank-' + slot.rank + '">' +
+                            '<div class="podium-avatar-wrap">' +
+                                (slot.rank === 1 ? crownSvg : '') +
+                                (isMulti ? ('<div class="podium-avatar-group">' + avatarsHtml + '</div>') : avatarsHtml) +
+                            '</div>' +
+                            '<div class="podium-name" title="' + escapeAttr(namesText) + '">' + escapeHtml(namesText) + '</div>' +
+                            '<div class="podium-score">' + ptsText + '</div>' +
+                            '<div class="podium-step">' +
+                                '<span class="podium-rank-num">' + slot.rank + '<sup>' + suffix + '</sup></span>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                var restEl = document.getElementById('victory-ranking');
+                if (rest.length > 0) {
+                    restEl.classList.remove('hidden');
+                    restEl.innerHTML = rest.map(function (p) {
+                        return (
+                            '<div class="victory-rank-row">' +
+                                '<span style="display:flex; align-items:center; gap:9px; min-width:0;">' +
+                                    '<span style="color:var(--muted); width:24px; text-align:center;">' + p.rank + 'e</span>' +
+                                    renderAvatarBox(p, 'victory-rest-avatar') +
+                                    '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(p.name) + '</span>' +
+                                '</span>' +
+                                '<span style="flex-shrink:0;">' + p.total + ' pts</span>' +
+                            '</div>'
+                        );
+                    }).join('');
+                } else {
+                    restEl.classList.add('hidden');
+                    restEl.innerHTML = '';
+                }
+
+                openModal('victory-modal');
+                launchConfetti();
+            }
+
             function checkVictory() {
                 if (state.victoryDismissed) return;
                 var totals = getTotals();
                 var maxScore = Math.max.apply(null, totals);
                 if (maxScore < state.targetScore) return;
-
-                var ranked = getRankedPlayers();
-                var winners = ranked.filter(function (p) { return p.rank === 1; });
-                var isTie = winners.length > 1;
-
-                recordVictoryInHallOfFame(winners, state.players.length, state.rounds.length);
-
-                document.getElementById('winner-avatars-wrap').innerHTML = winners.map(function (w) {
-                    return renderAvatarBox(w, 'winner-avatar');
-                }).join('');
-
-                document.getElementById('victory-badge').textContent = isTie ? 'ÉGALITÉ EN TÊTE !' : 'PARTIE TERMINÉE !';
-                document.getElementById('winner-name').textContent = winners.map(function (w) { return w.name; }).join(' & ');
-                document.getElementById('winner-verb').textContent = isTie ? 'terminent ex-aequo avec' : 'remporte la partie avec';
-                document.getElementById('winner-score').textContent = String(winners[0].total);
-
-                var medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
-                document.getElementById('victory-ranking').innerHTML = ranked.map(function (p) {
-                    return (
-                        '<div class="victory-rank-row' + (p.rank === 1 ? ' first' : '') + '">' +
-                            '<span style="display:flex; align-items:center; gap:8px;">' +
-                                '<span>' + (medals[p.rank] || (p.rank + '.')) + '</span>' +
-                                renderAvatarBox(p, 'avatar-mini') +
-                                '<span>' + escapeHtml(p.name) + '</span>' +
-                            '</span>' +
-                            '<span>' + p.total + ' pts</span>' +
-                        '</div>'
-                    );
-                }).join('');
-
-                openModal('victory-modal');
-                launchConfetti();
+                openVictoryPodium(true);
             }
 
             function launchConfetti() {
@@ -3857,6 +4133,9 @@
             document.getElementById('btn-save-edit').addEventListener('click', saveEditedRound);
 
             // Modale Revanche & Victoire
+            document.getElementById('btn-show-podium').addEventListener('click', function () {
+                openVictoryPodium(false);
+            });
             document.getElementById('btn-confirm-rematch').addEventListener('click', rematchSamePlayers);
             document.getElementById('btn-victory-rematch').addEventListener('click', rematchSamePlayers);
             document.getElementById('btn-victory-setup').addEventListener('click', function () {
