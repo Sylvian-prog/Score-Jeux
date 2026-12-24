@@ -820,14 +820,49 @@
             background: rgba(15, 23, 42, 0.55);
             border: 2px dashed var(--border);
             border-radius: 14px;
-            padding: 16px;
+            padding: 14px;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
         }
-        .photo-upload-box p { font-size: 12px; color: var(--muted); }
+        .photo-upload-box p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+        .photo-actions-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .sr-only-file {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            opacity: 0;
+        }
+        .webcam-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .webcam-video {
+            width: 196px;
+            height: 196px;
+            border-radius: 18px;
+            object-fit: cover;
+            background: #020617;
+            border: 2px solid var(--primary);
+            transform: scaleX(-1);
+        }
 
         /* Flip 7 Hand Calculator Modal */
         .calc-section-label {
@@ -1704,8 +1739,12 @@
             }
 
             function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-            function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+            function closeModal(id) {
+                if (id === 'player-modal') stopWebcam();
+                document.getElementById(id).classList.add('hidden');
+            }
             function closeAllModals() {
+                stopWebcam();
                 document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.add('hidden'); });
             }
 
@@ -1716,7 +1755,12 @@
                 return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             }
             function isIOSDevice() {
-                return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+                var ua = window.navigator.userAgent || '';
+                return /iphone|ipad|ipod/i.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+            }
+            function isTouchMobileDevice() {
+                var ua = window.navigator.userAgent || '';
+                return isIOSDevice() || /android/i.test(ua);
             }
 
             function updateInstallButtonVisibility() {
@@ -2119,45 +2163,151 @@
                 } else if (playerModalCtx.tab === 'photo') {
                     subEl.classList.add('hidden');
                     var hasPhoto = String(d.avatar).indexOf('data:image/') === 0;
-                    contentEl.innerHTML =
-                        '<div class="photo-upload-box">' +
-                            '<p>Choisissez une image ou prenez un selfie. L\'image est recadrée et compressée sur votre appareil (100 % hors ligne, ~8 Ko).</p>' +
-                            '<input type="file" id="pm-photo-input" accept="image/*" style="display:none;">' +
-                            '<div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">' +
-                                '<button type="button" class="btn btn-secondary" id="pm-pick-photo">📷 Choisir / Selfie</button>' +
-                                (hasPhoto ? '<button type="button" class="btn btn-danger" id="pm-remove-photo">Retirer</button>' : '') +
-                            '</div>' +
-                        '</div>';
+                    var isMobile = isTouchMobileDevice();
+                    var hasWebcamApi = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+                    if (webcamActive) {
+                        contentEl.innerHTML =
+                            '<div class="photo-upload-box">' +
+                                '<div class="webcam-wrap">' +
+                                    '<video id="pm-webcam-video" class="webcam-video" autoplay playsinline muted></video>' +
+                                    '<div class="photo-actions-row">' +
+                                        '<button type="button" class="btn btn-primary" id="pm-capture-webcam" style="width:auto; padding:10px 16px;">📸 Capturer</button>' +
+                                        '<button type="button" class="btn btn-secondary" id="pm-stop-webcam">Annuler</button>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>';
+                        var vid = document.getElementById('pm-webcam-video');
+                        if (vid && webcamStream) {
+                            vid.srcObject = webcamStream;
+                            vid.play().catch(function () {});
+                        }
+                    } else {
+                        var cameraControl = isMobile
+                            ? '<label for="pm-camera-input" class="btn btn-primary" style="width:auto; padding:10px 14px; font-size:13px;">🤳 Prendre un selfie</label>'
+                            : (hasWebcamApi
+                                ? '<button type="button" class="btn btn-primary" id="pm-start-webcam" style="width:auto; padding:10px 14px; font-size:13px;">📹 Webcam</button>'
+                                : '');
+                        var galleryLabel = isMobile ? '🖼️ Galerie' : '🖼️ Choisir une image';
+                        contentEl.innerHTML =
+                            '<div class="photo-upload-box">' +
+                                '<p>Prenez un selfie ou choisissez une image. Recadrée et compressée sur votre appareil (100 % hors ligne, ~8 Ko).</p>' +
+                                '<input type="file" id="pm-camera-input" class="sr-only-file" accept="image/*" capture="user">' +
+                                '<input type="file" id="pm-gallery-input" class="sr-only-file" accept="image/*">' +
+                                '<div class="photo-actions-row">' +
+                                    cameraControl +
+                                    '<label for="pm-gallery-input" class="btn btn-secondary">' + galleryLabel + '</label>' +
+                                    (hasPhoto ? '<button type="button" class="btn btn-danger" id="pm-remove-photo">Retirer</button>' : '') +
+                                '</div>' +
+                            '</div>';
+                    }
+                }
+            }
+
+            var webcamStream = null;
+            var webcamActive = false;
+
+            function stopWebcam() {
+                if (webcamStream) {
+                    webcamStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+                    webcamStream = null;
+                }
+                webcamActive = false;
+            }
+
+            function startWebcam() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showToast('Webcam non disponible sur ce navigateur.');
+                    return;
+                }
+                stopWebcam();
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 512 }, height: { ideal: 512 } },
+                    audio: false
+                }).then(function (stream) {
+                    webcamStream = stream;
+                    webcamActive = true;
+                    renderPlayerModal();
+                }).catch(function () {
+                    stopWebcam();
+                    showToast('Caméra indisponible ou refusée — choisissez une image.');
+                });
+            }
+
+            function cropSourceToAvatar(source, srcW, srcH, mirror) {
+                var size = 128;
+                var canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                var ctx = canvas.getContext('2d');
+                var minSide = Math.min(srcW, srcH);
+                var sx = (srcW - minSide) / 2;
+                var sy = (srcH - minSide) / 2;
+                if (mirror) {
+                    ctx.translate(size, 0);
+                    ctx.scale(-1, 1);
+                }
+                ctx.drawImage(source, sx, sy, minSide, minSide, 0, 0, size, size);
+                return canvas.toDataURL('image/jpeg', 0.74);
+            }
+
+            function captureWebcamFrame() {
+                var vid = document.getElementById('pm-webcam-video');
+                if (!vid || !vid.videoWidth || !vid.videoHeight) {
+                    showToast('Caméra en cours d\'initialisation...');
+                    return;
+                }
+                try {
+                    var dataUrl = cropSourceToAvatar(vid, vid.videoWidth, vid.videoHeight, true);
+                    stopWebcam();
+                    playerModalCtx.draft.avatar = dataUrl;
+                    renderPlayerModal();
+                    showToast('Photo capturée !');
+                } catch (e) {
+                    stopWebcam();
+                    renderPlayerModal();
+                    showToast('Impossible de capturer la photo');
                 }
             }
 
             function handlePhotoFile(file) {
                 if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (ev) {
-                    var img = new Image();
-                    img.onload = function () {
-                        var size = 128;
-                        var canvas = document.createElement('canvas');
-                        canvas.width = size;
-                        canvas.height = size;
-                        var ctx = canvas.getContext('2d');
-                        var minSide = Math.min(img.width, img.height);
-                        var sx = (img.width - minSide) / 2;
-                        var sy = (img.height - minSide) / 2;
-                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                        try {
-                            var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                            playerModalCtx.draft.avatar = dataUrl;
-                            renderPlayerModal();
-                            showToast('Photo compressée et prête !');
-                        } catch (e) {
-                            showToast('Impossible de traiter cette image');
-                        }
-                    };
-                    img.src = ev.target.result;
+                var useObjectUrl = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+                var img = new Image();
+                var objectUrl = null;
+
+                function cleanup() {
+                    if (objectUrl) {
+                        try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+                        objectUrl = null;
+                    }
+                }
+
+                img.onload = function () {
+                    try {
+                        var dataUrl = cropSourceToAvatar(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false);
+                        playerModalCtx.draft.avatar = dataUrl;
+                        renderPlayerModal();
+                        showToast('Photo compressée et prête !');
+                    } catch (e) {
+                        showToast('Impossible de traiter cette image');
+                    } finally {
+                        cleanup();
+                    }
                 };
-                reader.readAsDataURL(file);
+                img.onerror = function () {
+                    cleanup();
+                    showToast('Format d\'image non pris en charge');
+                };
+
+                if (useObjectUrl) {
+                    objectUrl = URL.createObjectURL(file);
+                    img.src = objectUrl;
+                } else {
+                    var reader = new FileReader();
+                    reader.onload = function (ev) { img.src = ev.target.result; };
+                    reader.readAsDataURL(file);
+                }
             }
 
             function savePlayerModal() {
@@ -3034,6 +3184,7 @@
             document.getElementById('pm-avatar-tabs').addEventListener('click', function (e) {
                 var tab = e.target.closest('[data-avtab]');
                 if (!tab) return;
+                if (tab.getAttribute('data-avtab') !== 'photo') stopWebcam();
                 playerModalCtx.tab = tab.getAttribute('data-avtab');
                 renderPlayerModal();
             });
@@ -3050,9 +3201,17 @@
                     renderPlayerModal();
                     return;
                 }
-                if (e.target.closest('#pm-pick-photo')) {
-                    var fileInput = document.getElementById('pm-photo-input');
-                    if (fileInput) fileInput.click();
+                if (e.target.closest('#pm-start-webcam')) {
+                    startWebcam();
+                    return;
+                }
+                if (e.target.closest('#pm-capture-webcam')) {
+                    captureWebcamFrame();
+                    return;
+                }
+                if (e.target.closest('#pm-stop-webcam')) {
+                    stopWebcam();
+                    renderPlayerModal();
                     return;
                 }
                 if (e.target.closest('#pm-remove-photo') && playerModalCtx.draft) {
@@ -3061,8 +3220,9 @@
                 }
             });
             document.getElementById('pm-avatar-content').addEventListener('change', function (e) {
-                if (e.target && e.target.id === 'pm-photo-input' && e.target.files && e.target.files[0]) {
+                if (e.target && (e.target.id === 'pm-camera-input' || e.target.id === 'pm-gallery-input') && e.target.files && e.target.files[0]) {
                     handlePhotoFile(e.target.files[0]);
+                    e.target.value = '';
                 }
             });
             document.getElementById('pm-save-btn').addEventListener('click', savePlayerModal);
