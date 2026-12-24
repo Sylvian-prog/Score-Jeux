@@ -864,7 +864,34 @@
             transform: scaleX(-1);
         }
 
-        /* Flip 7 Hand Calculator Modal */
+        /* Hand Calculator Modal (Flip 7 & Skyjo) */
+        .calc-players-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+        .calc-player-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.55);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .calc-player-pill.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--text);
+        }
         .calc-section-label {
             font-size: 11px;
             font-weight: 800;
@@ -873,6 +900,7 @@
             margin: 10px 0 6px;
             display: flex;
             justify-content: space-between;
+            align-items: center;
         }
         .calc-grid {
             display: grid;
@@ -888,7 +916,9 @@
             font-size: 15px;
             font-weight: 900;
             cursor: pointer;
+            transition: transform 0.08s;
         }
+        .calc-card-btn:active { transform: scale(0.94); }
         .calc-card-btn.selected {
             background: var(--primary-soft);
             border-color: var(--primary);
@@ -903,6 +933,85 @@
             background: var(--emerald-soft);
             border-color: var(--emerald);
             color: #6ee7b7;
+        }
+        .calc-card-btn.malus.selected {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: #fda4af;
+        }
+        .calc-card-btn.lucky13 {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            color: #fcd34d;
+        }
+        .calc-card-btn.zero-warn.selected {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: var(--danger);
+            color: #fda4af;
+        }
+        .variant-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .variant-pill {
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+        .variant-pill.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: #e0e7ff;
+        }
+        .variant-pill.vengeance.active {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: #fda4af;
+        }
+        .calc-hint-box {
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            font-size: 11px;
+            color: #fecdd3;
+            line-height: 1.4;
+        }
+        .calc-card-btn.sky-neg { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+        .calc-card-btn.sky-zero { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+        .calc-card-btn.sky-low { background: #15803d; border-color: #4ade80; color: #fff; }
+        .calc-card-btn.sky-mid { background: #ca8a04; border-color: #fde047; color: #0f172a; }
+        .calc-card-btn.sky-high { background: #b91c1c; border-color: #f87171; color: #fff; }
+
+        .sky-hand-tray {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-height: 36px;
+            padding: 7px 8px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            align-items: center;
+        }
+        .sky-card-chip {
+            border: none;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
         }
         .calc-summary {
             margin-top: 12px;
@@ -1088,7 +1197,7 @@
                     <text x="90" y="120" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="30" font-weight="900" fill="#fde047" letter-spacing="2">FLIP</text>
                 </svg>
                 <div class="game-card-title">Flip 7</div>
-                <div class="game-card-desc">Le score le plus élevé gagne. Buste (0), bonus Flip 7 (+15) et calculateur de cartes inclus.</div>
+                <div class="game-card-desc">Classique &amp; <strong>Vengeance</strong> ! Buste (0), bonus Flip 7 (+15) et calculateur de cartes inclus.</div>
                 <div class="game-card-meta">
                     <span class="badge">Objectif 200 pts</span>
                     <span class="badge badge-muted" id="meta-flip7">2 à 18 joueurs</span>
@@ -1172,6 +1281,16 @@
                     <input type="number" inputmode="numeric" id="setup-target-input" class="target-input" min="10" max="9999" step="10" value="200">
                     <div class="presets" id="target-presets-container"></div>
                 </div>
+
+                <div class="control-box hidden" id="setup-flip7-variant-box" style="grid-column: 1 / -1;">
+                    <span class="control-label">Édition Flip 7</span>
+                    <div class="variant-pills" id="setup-variant-pills">
+                        <button type="button" class="variant-pill active" data-setup-variant="classic">✨ Classique</button>
+                        <button type="button" class="variant-pill vengeance" data-setup-variant="vengeance">🔥 Vengeance</button>
+                        <button type="button" class="variant-pill vengeance" data-setup-variant="brutal">💀 Brutal</button>
+                    </div>
+                    <div id="setup-variant-desc" style="font-size:12px; color:var(--muted);">Cartes 0 à 12, bonus +2 à +10 et ×2.</div>
+                </div>
             </div>
 
             <div class="setup-toolbar">
@@ -1217,7 +1336,10 @@
         <section class="card" aria-label="Saisie de la manche">
             <div class="card-header">
                 <h2 class="card-title">✍️ Manche #<span id="current-round-num">1</span></h2>
-                <button type="button" class="btn-ghost" id="btn-clear-inputs">Effacer</button>
+                <div class="card-header-actions">
+                    <button type="button" class="btn-header" id="btn-open-hand-calc" title="Calculer les points d'une main carte par carte">🧮 Calculer une main</button>
+                    <button type="button" class="btn-ghost" id="btn-clear-inputs">Effacer</button>
+                </div>
             </div>
             <div id="skyjo-rules-hint" class="rules-hint hidden">
                 💡 <strong>Règle Skyjo</strong> : cochez <strong>🏁 Fin</strong> pour le joueur qui termine. S'il n'a pas le score strictement le plus bas (et &gt; 0), son score est doublé (<strong>×2</strong>) automatiquement.
@@ -1285,24 +1407,51 @@
         </div>
     </div>
 
-    <!-- MODALE CALCULATEUR DE MAIN FLIP 7 -->
+    <!-- MODALE CALCULATEUR DE MAIN (FLIP 7 & SKYJO) -->
     <div id="calc-modal" class="modal-backdrop hidden" data-close-backdrop="calc-modal">
         <div class="modal">
             <div class="modal-title">
-                <span>🧮 Main Flip 7 — <span id="calc-player-name">Joueur</span></span>
+                <span>🧮 <span id="calc-game-title">Calculer la main</span> — <span id="calc-player-name">Joueur</span></span>
                 <button type="button" class="btn-ghost" data-close-modal="calc-modal">✕</button>
             </div>
 
-            <div class="calc-section-label">
-                <span>Cartes numérotées (0 à 12)</span>
-                <span id="calc-cards-count" style="color:#fcd34d;">0 / 7 cartes</span>
-            </div>
-            <div class="calc-grid" id="calc-numbers-grid"></div>
+            <div class="calc-players-strip" id="calc-players-strip"></div>
 
-            <div class="calc-section-label">
-                <span>Modificateurs & Bonus</span>
+            <!-- Section Flip 7 -->
+            <div id="calc-flip7-panel">
+                <div class="variant-pills" id="calc-variant-pills" style="margin-bottom:8px;">
+                    <button type="button" class="variant-pill active" data-calc-variant="classic">✨ Classique</button>
+                    <button type="button" class="variant-pill vengeance" data-calc-variant="vengeance">🔥 Vengeance</button>
+                    <button type="button" class="variant-pill vengeance" data-calc-variant="brutal">💀 Brutal</button>
+                </div>
+
+                <div class="calc-section-label">
+                    <span id="calc-num-label">Cartes numérotées (0 à 12)</span>
+                    <span id="calc-cards-count" style="color:#fcd34d;">0 / 7 cartes</span>
+                </div>
+                <div class="calc-grid" id="calc-numbers-grid"></div>
+
+                <div class="calc-section-label">
+                    <span id="calc-mod-label">Modificateurs &amp; Bonus</span>
+                </div>
+                <div class="calc-grid" id="calc-mods-grid"></div>
+                <div id="calc-vengeance-hint" class="calc-hint-box hidden"></div>
             </div>
-            <div class="calc-grid" id="calc-mods-grid"></div>
+
+            <!-- Section Skyjo -->
+            <div id="calc-skyjo-panel" class="hidden">
+                <div class="calc-section-label">
+                    <span>Touchez chaque carte de la main (-2 à 12)</span>
+                    <span id="calc-skyjo-count" style="color:#6ee7b7;">0 carte</span>
+                </div>
+                <div class="calc-grid" id="calc-skyjo-grid"></div>
+
+                <div class="calc-section-label">
+                    <span>Cartes ajoutées (touchez une carte pour la retirer)</span>
+                    <button type="button" class="btn-ghost" id="btn-sky-backspace" style="padding:2px 6px;">⌫ Retirer</button>
+                </div>
+                <div class="sky-hand-tray" id="calc-skyjo-tray"></div>
+            </div>
 
             <div class="calc-summary">
                 <div>
@@ -1313,8 +1462,9 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn btn-secondary" id="btn-calc-reset">Réinitialiser</button>
-                <button type="button" class="btn btn-primary" id="btn-calc-apply">Appliquer</button>
+                <button type="button" class="btn btn-secondary" id="btn-calc-reset" style="flex:0.7;">Effacer</button>
+                <button type="button" class="btn btn-secondary" id="btn-calc-apply">Appliquer</button>
+                <button type="button" class="btn btn-primary" id="btn-calc-apply-next">Suivant →</button>
             </div>
         </div>
     </div>
@@ -1639,6 +1789,7 @@
                 var fallback = {
                     screen: 'setup',
                     targetScore: cfg.defaultTarget,
+                    flip7Variant: 'classic',
                     players: [makeDefaultPlayer(0), makeDefaultPlayer(1), makeDefaultPlayer(2)],
                     rounds: [],
                     victoryDismissed: false,
@@ -1649,9 +1800,11 @@
                     if (!raw) return fallback;
                     var parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.players) && parsed.players.length >= 2) {
+                        var variant = (parsed.flip7Variant === 'vengeance' || parsed.flip7Variant === 'brutal') ? parsed.flip7Variant : 'classic';
                         return {
                             screen: (parsed.screen === 'game') ? 'game' : 'setup',
                             targetScore: Number(parsed.targetScore) || cfg.defaultTarget,
+                            flip7Variant: variant,
                             players: parsed.players.slice(0, 18).map(function (p, i) {
                                 return {
                                     id: i,
@@ -1918,11 +2071,30 @@
             /* =====================================================
                CONFIGURATION
                ===================================================== */
+            var FLIP7_VARIANT_INFO = {
+                classic: 'Cartes 0 à 12, bonus +2 à +10 et ×2 Cartes.',
+                vengeance: 'Cartes 0 à 13 (Lucky 13 ×2, le 0 annule sans Flip 7), malus ÷2 et -2 à -10 (plancher à 0).',
+                brutal: 'Règles Vengeance sans plancher à 0 : les scores négatifs sont autorisés !'
+            };
+
+            function renderSetupVariant() {
+                var isFlip7 = (activeGame === 'flip7');
+                var box = document.getElementById('setup-flip7-variant-box');
+                box.classList.toggle('hidden', !isFlip7);
+                if (!isFlip7) return;
+                var v = setupDraft.flip7Variant || 'classic';
+                document.querySelectorAll('#setup-variant-pills [data-setup-variant]').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-setup-variant') === v);
+                });
+                document.getElementById('setup-variant-desc').textContent = FLIP7_VARIANT_INFO[v] || FLIP7_VARIANT_INFO.classic;
+            }
+
             function showSetupScreen() {
                 var cfg = GAME_CONFIG[activeGame];
                 var otherGame = activeGame === 'flip7' ? 'skyjo' : 'flip7';
                 setupDraft = {
                     targetScore: state.targetScore || cfg.defaultTarget,
+                    flip7Variant: state.flip7Variant || 'classic',
                     players: state.players.map(function (p, i) {
                         return { id: i, name: p.name, color: p.color, avatar: p.avatar };
                     })
@@ -1950,6 +2122,7 @@
                     return '<button type="button" class="preset-btn target-preset' + (val === setupDraft.targetScore ? ' active' : '') + '" data-target="' + val + '">' + val + '</button>';
                 }).join('');
 
+                renderSetupVariant();
                 renderSetup();
             }
 
@@ -2023,6 +2196,7 @@
             function applySetupToOngoingGame() {
                 var target = parseInt(document.getElementById('setup-target-input').value, 10);
                 state.targetScore = (!isNaN(target) && target >= 10) ? target : GAME_CONFIG[activeGame].defaultTarget;
+                state.flip7Variant = setupDraft.flip7Variant || 'classic';
                 var newPlayers = setupDraft.players.map(function (p, i) {
                     return {
                         id: i,
@@ -2066,6 +2240,7 @@
             function startFreshGame() {
                 var target = parseInt(document.getElementById('setup-target-input').value, 10);
                 state.targetScore = (!isNaN(target) && target >= 10) ? target : GAME_CONFIG[activeGame].defaultTarget;
+                state.flip7Variant = setupDraft.flip7Variant || 'classic';
                 state.players = setupDraft.players.map(function (p, i) {
                     return {
                         id: i,
@@ -2081,7 +2256,8 @@
                 resetInputsArray();
                 saveState();
                 showGameScreen();
-                showToast(GAME_CONFIG[activeGame].label + ' lancé (' + state.players.length + ' joueurs) !');
+                var label = GAME_CONFIG[activeGame].label + (activeGame === 'flip7' && state.flip7Variant !== 'classic' ? ' Vengeance' : '');
+                showToast(label + ' lancé (' + state.players.length + ' joueurs) !');
             }
 
             /* =====================================================
@@ -2393,8 +2569,18 @@
                 return { finalScores: finalScores, doubled: doubled };
             }
 
+            function isFlip7NegativeAllowed() {
+                return activeGame === 'flip7' && state.flip7Variant === 'brutal';
+            }
+
             function renderGame() {
                 var isSkyjo = (activeGame === 'skyjo');
+                var v = state.flip7Variant || 'classic';
+                var variantLabel = (!isSkyjo && v !== 'classic')
+                    ? (v === 'brutal' ? ' • 💀 Brutal' : ' • 🔥 Vengeance')
+                    : '';
+                document.getElementById('header-title').textContent = GAME_CONFIG[activeGame].label + ((!isSkyjo && v !== 'classic') ? ' Vengeance' : '');
+                document.getElementById('header-subtitle').textContent = state.players.length + ' joueurs' + variantLabel + ' • Hors ligne';
                 var badge = document.getElementById('game-target-badge');
                 badge.textContent = (isSkyjo ? 'Limite : ' : 'Objectif : ') + state.targetScore + ' pts';
                 badge.classList.toggle('badge-emerald', isSkyjo);
@@ -2477,7 +2663,8 @@
                     } else {
                         if (inp.isFlip7 && !inp.isBust) {
                             var base = parseInt(inp.score, 10) || 0;
-                            el.textContent = '+15 → ' + (base + 15);
+                            var previewTotal = isFlip7NegativeAllowed() ? (base + 15) : Math.max(0, base + 15);
+                            el.textContent = '+15 → ' + previewTotal;
                             el.className = 'score-preview-tag flip';
                         } else {
                             el.textContent = '';
@@ -2491,17 +2678,18 @@
                 var isSkyjo = (activeGame === 'skyjo');
                 var lastIdx = state.players.length - 1;
                 document.getElementById('inputs-thead').innerHTML = isSkyjo
-                    ? '<tr><th>Joueur</th><th class="text-center" style="width:72px;">Fin</th><th class="text-center" style="width:46px;">±</th><th class="text-center" style="width:82px;">Score</th></tr>'
-                    : '<tr><th>Joueur</th><th class="text-center" style="width:58px;">Buste</th><th class="text-center" style="width:66px;">Flip 7</th><th class="text-center" style="width:42px;">🧮</th><th class="text-center" style="width:82px;">Score</th></tr>';
+                    ? '<tr><th>Joueur</th><th class="text-center" style="width:68px;">Fin</th><th class="text-center" style="width:42px;">±</th><th class="text-center" style="width:42px;">🧮</th><th class="text-center" style="width:78px;">Score</th></tr>'
+                    : '<tr><th>Joueur</th><th class="text-center" style="width:58px;">Buste</th><th class="text-center" style="width:66px;">Flip 7</th><th class="text-center" style="width:42px;">🧮</th><th class="text-center" style="width:78px;">Score</th></tr>';
 
                 document.getElementById('inputs-tbody').innerHTML = state.players.map(function (p, idx) {
                     var inp = currentInputs[idx] || { score: '', isBust: false, isFlip7: false, isFinisher: false };
                     var controls = isSkyjo
                         ? '<td class="text-center"><button type="button" class="btn-action btn-fin' + (inp.isFinisher ? ' active' : '') + '" data-action="fin" data-idx="' + idx + '">🏁 Fin</button></td>' +
-                          '<td class="text-center"><button type="button" class="btn-action btn-sign" data-action="sign" data-idx="' + idx + '" title="Inverser le signe">±</button></td>'
+                          '<td class="text-center"><button type="button" class="btn-action btn-sign" data-action="sign" data-idx="' + idx + '" title="Inverser le signe">±</button></td>' +
+                          '<td class="text-center"><button type="button" class="btn-action btn-calc" data-action="calc" data-idx="' + idx + '" title="Calculer la main Skyjo">🧮</button></td>'
                         : '<td class="text-center"><button type="button" class="btn-action btn-bust' + (inp.isBust ? ' active' : '') + '" data-action="bust" data-idx="' + idx + '">💥 0</button></td>' +
                           '<td class="text-center"><button type="button" class="btn-action btn-flip' + (inp.isFlip7 ? ' active' : '') + '" data-action="flip" data-idx="' + idx + '">✨ +15</button></td>' +
-                          '<td class="text-center"><button type="button" class="btn-action btn-calc" data-action="calc" data-idx="' + idx + '" title="Calculateur de cartes Flip 7">🧮</button></td>';
+                          '<td class="text-center"><button type="button" class="btn-action btn-calc" data-action="calc" data-idx="' + idx + '" title="Calculer la main Flip 7">🧮</button></td>';
 
                     return (
                         '<tr>' +
@@ -2665,13 +2853,17 @@
                     renderGame();
                     showToast('Manche #' + state.rounds.length + ' enregistrée' + doubledMsg);
                 } else {
+                    var isBrutal = isFlip7NegativeAllowed();
+                    var isVengMode = (state.flip7Variant === 'vengeance' || isBrutal);
                     var scores = [], rawBase = [], flips = [], busts = [];
                     state.players.forEach(function (_, idx) {
                         var inp = currentInputs[idx] || { score: '', isBust: false, isFlip7: false };
                         var isBust = Boolean(inp.isBust);
                         var isFlip = Boolean(inp.isFlip7 && !isBust);
-                        var base = isBust ? 0 : Math.max(0, parseInt(inp.score, 10) || 0);
-                        var total = isBust ? 0 : (base + (isFlip ? 15 : 0));
+                        var parsed = parseInt(inp.score, 10) || 0;
+                        var base = isBust ? 0 : ((isBrutal || (isVengMode && isFlip)) ? parsed : Math.max(0, parsed));
+                        var rawTotal = base + (isFlip ? 15 : 0);
+                        var total = isBust ? 0 : (isBrutal ? rawTotal : Math.max(0, rawTotal));
                         rawBase.push(base);
                         scores.push(total);
                         flips.push(isFlip);
@@ -2707,42 +2899,210 @@
             }
 
             /* =====================================================
-               CALCULATEUR DE MAIN FLIP 7 (100 % HORS LIGNE)
+               CALCULATEUR DE MAIN (FLIP 7 & SKYJO — 100 % HORS LIGNE)
                ===================================================== */
+            function skyjoCardClass(v) {
+                if (v < 0) return 'sky-neg';
+                if (v === 0) return 'sky-zero';
+                if (v <= 4) return 'sky-low';
+                if (v <= 8) return 'sky-mid';
+                return 'sky-high';
+            }
+
             function openFlip7Calc(idx) {
-                calcCtx = { idx: idx, numbers: [], mods: [], x2: false };
-                document.getElementById('calc-player-name').textContent = state.players[idx].name;
-                renderFlip7Calc();
+                var targetIdx = (typeof idx === 'number' && idx >= 0 && idx < state.players.length) ? idx : 0;
+                calcCtx = { idx: targetIdx, numbers: [], lucky13: false, mods: [], malus: [], x2: false, div2: false, skyCards: [] };
+                renderHandCalc();
                 openModal('calc-modal');
             }
 
-            function renderFlip7Calc() {
-                var nums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-                document.getElementById('calc-numbers-grid').innerHTML = nums.map(function (n) {
-                    var sel = calcCtx.numbers.indexOf(n) !== -1;
-                    return '<button type="button" class="calc-card-btn' + (sel ? ' selected' : '') + '" data-calc-num="' + n + '">' + n + '</button>';
+            function computeFlip7Hand() {
+                var variant = state.flip7Variant || 'classic';
+                var isVeng = (variant === 'vengeance' || variant === 'brutal');
+                var isBrutal = (variant === 'brutal');
+                var nums = calcCtx.numbers || [];
+                var hasLucky13 = Boolean(isVeng && calcCtx.lucky13 && nums.indexOf(13) !== -1);
+                var cardCount = nums.length + (hasLucky13 ? 1 : 0);
+                var isFlip7 = cardCount >= 7;
+                var numSum = nums.reduce(function (a, b) { return a + b; }, 0) + (hasLucky13 ? 13 : 0);
+
+                if (!isVeng) {
+                    var modSum = (calcCtx.mods || []).reduce(function (a, b) { return a + b; }, 0);
+                    var base = (calcCtx.x2 ? numSum * 2 : numSum) + modSum;
+                    var total = base + (isFlip7 ? 15 : 0);
+                    var parts = [];
+                    if (nums.length > 0) parts.push(calcCtx.x2 ? ('(' + numSum + ' × 2)') : String(numSum));
+                    if (modSum > 0) parts.push('+' + modSum);
+                    if (isFlip7) parts.push('+15 (Flip 7)');
+                    return {
+                        cardCount: cardCount,
+                        isFlip7: isFlip7,
+                        baseScore: base,
+                        total: total,
+                        zeroForced: false,
+                        formula: parts.length ? parts.join(' ') : 'Sélectionnez vos cartes'
+                    };
+                }
+
+                // Règles officielles Flip 7 Vengeance :
+                // 1. Carte 0 annule le score de la manche sauf si Flip 7 réussi
+                var hasZero = nums.indexOf(0) !== -1;
+                if (hasZero && !isFlip7) {
+                    return {
+                        cardCount: cardCount,
+                        isFlip7: false,
+                        baseScore: 0,
+                        total: 0,
+                        zeroForced: true,
+                        formula: 'Carte 0 sans Flip 7 → score ramené à 0'
+                    };
+                }
+
+                // 2. Somme des cartes (avec Lucky 13 éventuel) -> ÷2 arrondi à l'inférieur -> Malus (-2..-10) -> +15 Flip 7
+                var afterDiv = calcCtx.div2 ? Math.floor(numSum / 2) : numSum;
+                var malusSum = (calcCtx.malus || []).reduce(function (a, b) { return a + b; }, 0);
+                var afterMalus = afterDiv - malusSum;
+                var rawTotal = afterMalus + (isFlip7 ? 15 : 0);
+                var finalTotal = isBrutal ? rawTotal : Math.max(0, rawTotal);
+                var baseScoreForInput = isFlip7 ? (finalTotal - 15) : finalTotal;
+
+                var vParts = [];
+                if (cardCount > 0) {
+                    vParts.push(calcCtx.div2 ? ('⌊' + numSum + ' ÷ 2⌋ = ' + afterDiv) : String(numSum));
+                }
+                if (malusSum > 0) vParts.push('-' + malusSum);
+                if (isFlip7) vParts.push('+15 (Flip 7)');
+                if (!isBrutal && rawTotal < 0) vParts.push('→ plancher 0');
+
+                return {
+                    cardCount: cardCount,
+                    isFlip7: isFlip7,
+                    baseScore: baseScoreForInput,
+                    total: finalTotal,
+                    zeroForced: false,
+                    formula: vParts.length ? vParts.join(' ') : 'Sélectionnez vos cartes (0 à 13)'
+                };
+            }
+
+            function renderHandCalc() {
+                var isSkyjo = (activeGame === 'skyjo');
+                var variant = state.flip7Variant || 'classic';
+                var isVeng = (!isSkyjo && (variant === 'vengeance' || variant === 'brutal'));
+                var p = state.players[calcCtx.idx] || state.players[0];
+                document.getElementById('calc-game-title').textContent = isSkyjo
+                    ? 'Main Skyjo'
+                    : (isVeng ? (variant === 'brutal' ? 'Vengeance Brutal' : 'Flip 7 Vengeance') : 'Main Flip 7');
+                document.getElementById('calc-player-name').textContent = p ? p.name : 'Joueur';
+
+                document.getElementById('calc-players-strip').innerHTML = state.players.map(function (pl, i) {
+                    var inp = currentInputs[i];
+                    var valTag = (inp && String(inp.score || '').trim() !== '') ? (' (' + escapeHtml(inp.score) + ')') : '';
+                    return '<button type="button" class="calc-player-pill' + (i === calcCtx.idx ? ' active' : '') + '" data-calc-player="' + i + '">' +
+                        renderAvatarBox(pl, 'avatar-mini', 'width:18px; height:18px; border-radius:5px; font-size:10px;') +
+                        '<span>' + escapeHtml(pl.name) + valTag + '</span>' +
+                    '</button>';
                 }).join('');
 
-                var mods = [2, 4, 6, 8, 10];
-                document.getElementById('calc-mods-grid').innerHTML = mods.map(function (m) {
-                    var sel = calcCtx.mods.indexOf(m) !== -1;
-                    return '<button type="button" class="calc-card-btn mod' + (sel ? ' selected' : '') + '" data-calc-mod="' + m + '">+' + m + '</button>';
-                }).join('') +
-                '<button type="button" class="calc-card-btn x2' + (calcCtx.x2 ? ' selected' : '') + '" data-calc-x2="1" style="grid-column:span 2;">×2 Cartes</button>';
+                document.getElementById('calc-flip7-panel').classList.toggle('hidden', isSkyjo);
+                document.getElementById('calc-skyjo-panel').classList.toggle('hidden', !isSkyjo);
 
-                var numSum = calcCtx.numbers.reduce(function (a, b) { return a + b; }, 0);
-                var modSum = calcCtx.mods.reduce(function (a, b) { return a + b; }, 0);
-                var isFlip7 = calcCtx.numbers.length >= 7;
-                var baseScore = (calcCtx.x2 ? numSum * 2 : numSum) + modSum;
-                var totalWithBonus = baseScore + (isFlip7 ? 15 : 0);
+                var nextBtn = document.getElementById('btn-calc-apply-next');
+                var hasNext = calcCtx.idx < state.players.length - 1;
+                nextBtn.classList.toggle('hidden', !hasNext);
+                nextBtn.classList.toggle('skyjo', isSkyjo);
 
-                document.getElementById('calc-cards-count').textContent = calcCtx.numbers.length + ' / 7 cartes' + (isFlip7 ? ' ✨ FLIP 7 !' : '');
-                var parts = [];
-                if (calcCtx.numbers.length > 0) parts.push(calcCtx.x2 ? ('(' + numSum + ' × 2)') : String(numSum));
-                if (modSum > 0) parts.push('+' + modSum);
-                if (isFlip7) parts.push('+15 (Flip 7)');
-                document.getElementById('calc-formula').textContent = parts.length ? parts.join(' ') : 'Sélectionnez vos cartes';
-                document.getElementById('calc-total').textContent = String(totalWithBonus);
+                if (isSkyjo) {
+                    var skyVals = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                    document.getElementById('calc-skyjo-grid').innerHTML = skyVals.map(function (v) {
+                        return '<button type="button" class="calc-card-btn ' + skyjoCardClass(v) + '" data-sky-add="' + v + '">' + v + '</button>';
+                    }).join('');
+
+                    var cards = calcCtx.skyCards || [];
+                    document.getElementById('calc-skyjo-count').textContent = cards.length + ' carte' + (cards.length > 1 ? 's' : '');
+                    var trayEl = document.getElementById('calc-skyjo-tray');
+                    if (cards.length === 0) {
+                        trayEl.innerHTML = '<span style="font-size:12px; color:var(--muted);">Aucune carte sélectionnée</span>';
+                    } else {
+                        trayEl.innerHTML = cards.map(function (v, i) {
+                            return '<button type="button" class="sky-card-chip ' + skyjoCardClass(v) + '" data-sky-rem="' + i + '" title="Retirer">' + v + ' <span style="opacity:0.7; font-size:10px;">×</span></button>';
+                        }).join('');
+                    }
+
+                    var skyTotal = cards.reduce(function (a, b) { return a + b; }, 0);
+                    document.getElementById('calc-formula').textContent = cards.length
+                        ? cards.map(function (v, i) { return (i > 0 && v >= 0 ? '+' : '') + v; }).join(' ')
+                        : 'Touchez les cartes du joueur';
+                    document.getElementById('calc-total').textContent = String(skyTotal);
+                } else {
+                    document.querySelectorAll('#calc-variant-pills [data-calc-variant]').forEach(function (b) {
+                        b.classList.toggle('active', b.getAttribute('data-calc-variant') === variant);
+                    });
+
+                    var nums = isVeng ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                    document.getElementById('calc-num-label').textContent = isVeng ? 'Cartes numérotées (0 à 13 • 2 clics sur 13 = ×2)' : 'Cartes numérotées (0 à 12)';
+                    document.getElementById('calc-numbers-grid').innerHTML = nums.map(function (n) {
+                        var sel = calcCtx.numbers.indexOf(n) !== -1;
+                        var isLucky = (isVeng && n === 13 && sel && calcCtx.lucky13);
+                        var cls = 'calc-card-btn' + (sel ? ' selected' : '') + (isLucky ? ' lucky13' : '') + (isVeng && n === 0 ? ' zero-warn' : '');
+                        var label = isLucky ? '13 ×2' : ((isVeng && n === 0) ? '0 ⚠️' : String(n));
+                        return '<button type="button" class="' + cls + '" data-calc-num="' + n + '">' + label + '</button>';
+                    }).join('');
+
+                    var mods = [2, 4, 6, 8, 10];
+                    if (isVeng) {
+                        document.getElementById('calc-mod-label').textContent = 'Malus Vengeance reçus (÷2 puis soustractions)';
+                        document.getElementById('calc-mods-grid').innerHTML =
+                            '<button type="button" class="calc-card-btn malus' + (calcCtx.div2 ? ' selected' : '') + '" data-calc-div2="1" style="grid-column:span 2;">÷2 (arrondi ⌊⌋)</button>' +
+                            mods.map(function (m) {
+                                var sel = (calcCtx.malus || []).indexOf(m) !== -1;
+                                return '<button type="button" class="calc-card-btn malus' + (sel ? ' selected' : '') + '" data-calc-malus="' + m + '">-' + m + '</button>';
+                            }).join('');
+                    } else {
+                        document.getElementById('calc-mod-label').textContent = 'Modificateurs & Bonus';
+                        document.getElementById('calc-mods-grid').innerHTML = mods.map(function (m) {
+                            var sel = calcCtx.mods.indexOf(m) !== -1;
+                            return '<button type="button" class="calc-card-btn mod' + (sel ? ' selected' : '') + '" data-calc-mod="' + m + '">+' + m + '</button>';
+                        }).join('') +
+                        '<button type="button" class="calc-card-btn x2' + (calcCtx.x2 ? ' selected' : '') + '" data-calc-x2="1" style="grid-column:span 2;">×2 Cartes</button>';
+                    }
+
+                    var res = computeFlip7Hand();
+                    document.getElementById('calc-cards-count').textContent = res.cardCount + ' / 7 cartes' + (res.isFlip7 ? ' ✨ FLIP 7 !' : '');
+                    document.getElementById('calc-formula').textContent = res.formula;
+                    document.getElementById('calc-total').textContent = String(res.total);
+
+                    var hintEl = document.getElementById('calc-vengeance-hint');
+                    if (isVeng) {
+                        hintEl.classList.remove('hidden');
+                        hintEl.innerHTML = res.zeroForced
+                            ? '⚠️ <strong>Carte 0</strong> : annule le score de la manche tant que vous n\'avez pas 7 cartes (Flip 7).'
+                            : '🔥 <strong>Ordre Vengeance</strong> : somme des chiffres → <strong>÷2</strong> (arrondi bas) → malus <strong>-2 à -10</strong> → <strong>+15</strong> si Flip 7.' + (variant === 'brutal' ? ' (Mode Brutal : scores négatifs autorisés.)' : '');
+                    } else {
+                        hintEl.classList.add('hidden');
+                    }
+                }
+            }
+
+            function applyHandCalc(advanceNext) {
+                var inp = currentInputs[calcCtx.idx];
+                if (inp) {
+                    if (activeGame === 'skyjo') {
+                        var skyTotal = (calcCtx.skyCards || []).reduce(function (a, b) { return a + b; }, 0);
+                        inp.score = String(skyTotal);
+                    } else {
+                        var res = computeFlip7Hand();
+                        inp.isBust = false;
+                        inp.score = String(res.baseScore);
+                        inp.isFlip7 = res.isFlip7;
+                    }
+                }
+                renderInputs();
+                if (advanceNext && calcCtx.idx < state.players.length - 1) {
+                    calcCtx = { idx: calcCtx.idx + 1, numbers: [], lucky13: false, mods: [], malus: [], x2: false, div2: false, skyCards: [] };
+                    renderHandCalc();
+                } else {
+                    closeModal('calc-modal');
+                }
             }
 
             /* =====================================================
@@ -2824,6 +3184,8 @@
                     round.finisher = editRoundDraft.finisher;
                     round.doubled = calc.doubled;
                 } else {
+                    var isBrutalEdit = isFlip7NegativeAllowed();
+                    var isVengEdit = (state.flip7Variant === 'vengeance' || isBrutalEdit);
                     round.rawScores = [];
                     round.scores = [];
                     round.flips = [];
@@ -2831,9 +3193,12 @@
                     editRoundDraft.entries.forEach(function (ent) {
                         var isBust = Boolean(ent.isBust);
                         var isFlip = Boolean(ent.isFlip7 && !isBust);
-                        var base = isBust ? 0 : Math.max(0, parseInt(ent.raw, 10) || 0);
+                        var parsed = parseInt(ent.raw, 10) || 0;
+                        var base = isBust ? 0 : ((isBrutalEdit || (isVengEdit && isFlip)) ? parsed : Math.max(0, parsed));
+                        var rawTotal = base + (isFlip ? 15 : 0);
+                        var total = isBust ? 0 : (isBrutalEdit ? rawTotal : Math.max(0, rawTotal));
                         round.rawScores.push(base);
-                        round.scores.push(isBust ? 0 : (base + (isFlip ? 15 : 0)));
+                        round.scores.push(total);
                         round.flips.push(isFlip);
                         round.busts.push(isBust);
                     });
@@ -3274,10 +3639,18 @@
                 }
             });
 
+            document.getElementById('setup-variant-pills').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-setup-variant]');
+                if (!btn) return;
+                setupDraft.flip7Variant = btn.getAttribute('data-setup-variant');
+                renderSetupVariant();
+            });
+
             document.getElementById('inputs-tbody').addEventListener('input', function (e) {
                 if (!e.target.classList.contains('score-input')) return;
                 var idx = Number(e.target.getAttribute('data-idx'));
-                var cleaned = e.target.value.replace(activeGame === 'skyjo' ? /[^0-9-]/g : /[^0-9]/g, '');
+                var allowMinus = (activeGame === 'skyjo' || (activeGame === 'flip7' && state.flip7Variant !== 'classic'));
+                var cleaned = e.target.value.replace(allowMinus ? /[^0-9-]/g : /[^0-9]/g, '');
                 if (cleaned !== e.target.value) e.target.value = cleaned;
                 currentInputs[idx].score = cleaned;
                 updateLiveScorePreviews();
@@ -3301,21 +3674,60 @@
                 }
             });
 
+            document.getElementById('btn-open-hand-calc').addEventListener('click', function () {
+                var firstEmpty = currentInputs.findIndex(function (inp) {
+                    return !inp || (String(inp.score || '').trim() === '' && !inp.isBust);
+                });
+                openFlip7Calc(firstEmpty === -1 ? 0 : firstEmpty);
+            });
+
             document.getElementById('btn-clear-inputs').addEventListener('click', function () {
                 resetInputsArray();
                 renderInputs();
             });
             document.getElementById('round-form').addEventListener('submit', addRound);
 
-            // Calculateur Flip 7 events
+            // Calculateur de main events (Flip 7 Classique / Vengeance & Skyjo)
+            document.getElementById('calc-variant-pills').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-calc-variant]');
+                if (!btn) return;
+                state.flip7Variant = btn.getAttribute('data-calc-variant');
+                if (state.flip7Variant === 'classic') {
+                    calcCtx.numbers = calcCtx.numbers.filter(function (n) { return n <= 12; });
+                    calcCtx.lucky13 = false;
+                }
+                saveState();
+                renderGame();
+                renderHandCalc();
+            });
+            document.getElementById('calc-players-strip').addEventListener('click', function (e) {
+                var pill = e.target.closest('[data-calc-player]');
+                if (!pill) return;
+                calcCtx = { idx: Number(pill.getAttribute('data-calc-player')), numbers: [], lucky13: false, mods: [], malus: [], x2: false, div2: false, skyCards: [] };
+                renderHandCalc();
+            });
             document.getElementById('calc-numbers-grid').addEventListener('click', function (e) {
                 var btn = e.target.closest('[data-calc-num]');
                 if (!btn) return;
                 var n = Number(btn.getAttribute('data-calc-num'));
+                var isVeng = (state.flip7Variant === 'vengeance' || state.flip7Variant === 'brutal');
                 var pos = calcCtx.numbers.indexOf(n);
-                if (pos === -1) calcCtx.numbers.push(n);
-                else calcCtx.numbers.splice(pos, 1);
-                renderFlip7Calc();
+                if (isVeng && n === 13) {
+                    // Cycle : non sélectionné -> 13 -> 13 ×2 (Lucky 13) -> non sélectionné
+                    if (pos === -1) {
+                        calcCtx.numbers.push(13);
+                        calcCtx.lucky13 = false;
+                    } else if (!calcCtx.lucky13) {
+                        calcCtx.lucky13 = true;
+                    } else {
+                        calcCtx.numbers.splice(pos, 1);
+                        calcCtx.lucky13 = false;
+                    }
+                } else {
+                    if (pos === -1) calcCtx.numbers.push(n);
+                    else calcCtx.numbers.splice(pos, 1);
+                }
+                renderHandCalc();
             });
             document.getElementById('calc-mods-grid').addEventListener('click', function (e) {
                 var modBtn = e.target.closest('[data-calc-mod]');
@@ -3324,34 +3736,64 @@
                     var pos = calcCtx.mods.indexOf(m);
                     if (pos === -1) calcCtx.mods.push(m);
                     else calcCtx.mods.splice(pos, 1);
-                    renderFlip7Calc();
+                    renderHandCalc();
                     return;
                 }
                 if (e.target.closest('[data-calc-x2]')) {
                     calcCtx.x2 = !calcCtx.x2;
-                    renderFlip7Calc();
+                    renderHandCalc();
+                    return;
+                }
+                if (e.target.closest('[data-calc-div2]')) {
+                    calcCtx.div2 = !calcCtx.div2;
+                    renderHandCalc();
+                    return;
+                }
+                var malusBtn = e.target.closest('[data-calc-malus]');
+                if (malusBtn) {
+                    var mv = Number(malusBtn.getAttribute('data-calc-malus'));
+                    if (!Array.isArray(calcCtx.malus)) calcCtx.malus = [];
+                    var mpos = calcCtx.malus.indexOf(mv);
+                    if (mpos === -1) calcCtx.malus.push(mv);
+                    else calcCtx.malus.splice(mpos, 1);
+                    renderHandCalc();
+                }
+            });
+            document.getElementById('calc-skyjo-grid').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-sky-add]');
+                if (!btn) return;
+                if (!Array.isArray(calcCtx.skyCards)) calcCtx.skyCards = [];
+                if (calcCtx.skyCards.length >= 12) {
+                    showToast('Maximum 12 cartes en Skyjo');
+                    return;
+                }
+                calcCtx.skyCards.push(Number(btn.getAttribute('data-sky-add')));
+                renderHandCalc();
+            });
+            document.getElementById('calc-skyjo-tray').addEventListener('click', function (e) {
+                var chip = e.target.closest('[data-sky-rem]');
+                if (!chip || !Array.isArray(calcCtx.skyCards)) return;
+                calcCtx.skyCards.splice(Number(chip.getAttribute('data-sky-rem')), 1);
+                renderHandCalc();
+            });
+            document.getElementById('btn-sky-backspace').addEventListener('click', function () {
+                if (Array.isArray(calcCtx.skyCards) && calcCtx.skyCards.length > 0) {
+                    calcCtx.skyCards.pop();
+                    renderHandCalc();
                 }
             });
             document.getElementById('btn-calc-reset').addEventListener('click', function () {
                 calcCtx.numbers = [];
+                calcCtx.lucky13 = false;
                 calcCtx.mods = [];
+                calcCtx.malus = [];
                 calcCtx.x2 = false;
-                renderFlip7Calc();
+                calcCtx.div2 = false;
+                calcCtx.skyCards = [];
+                renderHandCalc();
             });
-            document.getElementById('btn-calc-apply').addEventListener('click', function () {
-                var numSum = calcCtx.numbers.reduce(function (a, b) { return a + b; }, 0);
-                var modSum = calcCtx.mods.reduce(function (a, b) { return a + b; }, 0);
-                var baseScore = (calcCtx.x2 ? numSum * 2 : numSum) + modSum;
-                var isFlip7 = calcCtx.numbers.length >= 7;
-                var inp = currentInputs[calcCtx.idx];
-                if (inp) {
-                    inp.isBust = false;
-                    inp.score = String(baseScore);
-                    inp.isFlip7 = isFlip7;
-                }
-                closeModal('calc-modal');
-                renderInputs();
-            });
+            document.getElementById('btn-calc-apply').addEventListener('click', function () { applyHandCalc(false); });
+            document.getElementById('btn-calc-apply-next').addEventListener('click', function () { applyHandCalc(true); });
 
             // Historique
             document.getElementById('btn-toggle-history').addEventListener('click', function () {
@@ -3407,7 +3849,8 @@
             document.getElementById('edit-round-fields').addEventListener('input', function (e) {
                 if (!e.target.hasAttribute('data-edit-idx') || !editRoundDraft) return;
                 var idx = Number(e.target.getAttribute('data-edit-idx'));
-                var cleaned = e.target.value.replace(activeGame === 'skyjo' ? /[^0-9-]/g : /[^0-9]/g, '');
+                var allowMinusEdit = (activeGame === 'skyjo' || (activeGame === 'flip7' && state.flip7Variant !== 'classic'));
+                var cleaned = e.target.value.replace(allowMinusEdit ? /[^0-9-]/g : /[^0-9]/g, '');
                 if (cleaned !== e.target.value) e.target.value = cleaned;
                 editRoundDraft.entries[idx].raw = cleaned;
             });
