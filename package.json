@@ -1,0 +1,16 @@
+{
+  "name": "flip7-skyjo-scorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compteur de points hors ligne pour Flip 7 et Skyjo Classique (2 à 18 joueurs).",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
