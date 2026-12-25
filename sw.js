@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flip7-skyjo-v6';
+const CACHE_NAME = 'flip7-skyjo-v7';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

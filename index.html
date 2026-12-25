@@ -954,6 +954,9 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
         }
+        .variant-pills.two-col {
+            grid-template-columns: repeat(2, 1fr);
+        }
         .variant-pill {
             padding: 8px 6px;
             border-radius: 10px;
@@ -975,6 +978,11 @@
             border-color: var(--danger);
             color: #fda4af;
         }
+        .variant-pill.skyjo-ext.active {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            color: #6ee7b7;
+        }
         .calc-hint-box {
             margin-top: 8px;
             padding: 7px 10px;
@@ -985,11 +993,19 @@
             color: #fecdd3;
             line-height: 1.4;
         }
-        .calc-card-btn.sky-neg { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
-        .calc-card-btn.sky-zero { background: #0284c7; border-color: #7dd3fc; color: #fff; }
-        .calc-card-btn.sky-low { background: #15803d; border-color: #4ade80; color: #fff; }
-        .calc-card-btn.sky-mid { background: #ca8a04; border-color: #fde047; color: #0f172a; }
-        .calc-card-btn.sky-high { background: #b91c1c; border-color: #f87171; color: #fff; }
+        .calc-hint-box.skyjo-ext {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.32);
+            color: #a7f3d0;
+        }
+        .calc-card-btn.sky-ext-neg, .sky-card-chip.sky-ext-neg { background: #312e81; border-color: #818cf8; color: #fff; }
+        .calc-card-btn.sky-neg, .sky-card-chip.sky-neg { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+        .calc-card-btn.sky-zero, .sky-card-chip.sky-zero { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+        .calc-card-btn.sky-low, .sky-card-chip.sky-low { background: #15803d; border-color: #4ade80; color: #fff; }
+        .calc-card-btn.sky-mid, .sky-card-chip.sky-mid { background: #ca8a04; border-color: #fde047; color: #0f172a; }
+        .calc-card-btn.sky-high, .sky-card-chip.sky-high { background: #b91c1c; border-color: #f87171; color: #fff; }
+        .calc-card-btn.sky-ext-high, .sky-card-chip.sky-ext-high { background: #9f1239; border-color: #fb7185; color: #fff; }
+        .calc-card-btn.sky-ext-star, .sky-card-chip.sky-ext-star { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
 
         .sky-hand-tray {
             display: flex;
@@ -1435,8 +1451,8 @@
                     <text x="214" y="57" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="24" font-weight="900" fill="#fff">12</text>
                     <text x="130" y="124" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="44" font-weight="900" fill="#0f172a" letter-spacing="3">SKYJO</text>
                 </svg>
-                <div class="game-card-title">Skyjo Classique</div>
-                <div class="game-card-desc">Le score le plus bas gagne ! Doublage ×2 automatique en direct et scores négatifs rapides.</div>
+                <div class="game-card-title">Skyjo</div>
+                <div class="game-card-desc">Classique &amp; Extension (-4, 13, ★ Étoile). Le score le plus bas gagne, doublage ×2 automatique en direct.</div>
                 <div class="game-card-meta">
                     <span class="badge badge-emerald">Limite 100 pts</span>
                     <span class="badge badge-muted" id="meta-skyjo">2 à 18 joueurs</span>
@@ -1507,6 +1523,15 @@
                         <button type="button" class="variant-pill vengeance" data-setup-variant="brutal">💀 Brutal</button>
                     </div>
                     <div id="setup-variant-desc" style="font-size:12px; color:var(--muted);">Cartes 0 à 12, bonus +2 à +10 et ×2.</div>
+                </div>
+
+                <div class="control-box hidden" id="setup-skyjo-variant-box" style="grid-column: 1 / -1;">
+                    <span class="control-label">Édition Skyjo</span>
+                    <div class="variant-pills two-col" id="setup-skyjo-variant-pills">
+                        <button type="button" class="variant-pill skyjo-ext active" data-setup-skyjo-variant="classic">🃏 Classique</button>
+                        <button type="button" class="variant-pill skyjo-ext" data-setup-skyjo-variant="extension">⭐ Extension (+14 cartes)</button>
+                    </div>
+                    <div id="setup-skyjo-variant-desc" style="font-size:12px; color:var(--muted);">Cartes classiques de -2 à 12.</div>
                 </div>
             </div>
 
@@ -1660,8 +1685,13 @@
 
             <!-- Section Skyjo -->
             <div id="calc-skyjo-panel" class="hidden">
+                <div class="variant-pills two-col" id="calc-skyjo-variant-pills" style="margin-bottom:8px;">
+                    <button type="button" class="variant-pill skyjo-ext active" data-calc-skyjo-variant="classic">🃏 Classique</button>
+                    <button type="button" class="variant-pill skyjo-ext" data-calc-skyjo-variant="extension">⭐ Extension (-4 / 13 / ★)</button>
+                </div>
+
                 <div class="calc-section-label">
-                    <span>Touchez chaque carte de la main (-2 à 12)</span>
+                    <span id="calc-skyjo-label">Touchez chaque carte de la main (-2 à 12)</span>
                     <span id="calc-skyjo-count" style="color:#6ee7b7;">0 carte</span>
                 </div>
                 <div class="calc-grid" id="calc-skyjo-grid"></div>
@@ -1671,6 +1701,7 @@
                     <button type="button" class="btn-ghost" id="btn-sky-backspace" style="padding:2px 6px;">⌫ Retirer</button>
                 </div>
                 <div class="sky-hand-tray" id="calc-skyjo-tray"></div>
+                <div id="calc-skyjo-ext-hint" class="calc-hint-box skyjo-ext hidden"></div>
             </div>
 
             <div class="calc-summary">
@@ -2010,6 +2041,7 @@
                     screen: 'setup',
                     targetScore: cfg.defaultTarget,
                     flip7Variant: 'classic',
+                    skyjoVariant: 'classic',
                     players: [makeDefaultPlayer(0), makeDefaultPlayer(1), makeDefaultPlayer(2)],
                     rounds: [],
                     victoryDismissed: false,
@@ -2021,10 +2053,12 @@
                     var parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.players) && parsed.players.length >= 2) {
                         var variant = (parsed.flip7Variant === 'vengeance' || parsed.flip7Variant === 'brutal') ? parsed.flip7Variant : 'classic';
+                        var skyVariant = (parsed.skyjoVariant === 'extension') ? 'extension' : 'classic';
                         return {
                             screen: (parsed.screen === 'game') ? 'game' : 'setup',
                             targetScore: Number(parsed.targetScore) || cfg.defaultTarget,
                             flip7Variant: variant,
+                            skyjoVariant: skyVariant,
                             players: parsed.players.slice(0, 18).map(function (p, i) {
                                 return {
                                     id: i,
@@ -2297,16 +2331,33 @@
                 brutal: 'Règles Vengeance sans plancher à 0 : les scores négatifs sont autorisés !'
             };
 
+            var SKYJO_VARIANT_INFO = {
+                classic: 'Cartes classiques de -2 à 12.',
+                extension: 'Extension (+14 cartes) : ajoute -4 (×1), 13 (×10 : regarder 1 carte cachée) et ★ Étoile (×3 : joker de colonne ou +20 pts si restante).'
+            };
+
             function renderSetupVariant() {
                 var isFlip7 = (activeGame === 'flip7');
-                var box = document.getElementById('setup-flip7-variant-box');
-                box.classList.toggle('hidden', !isFlip7);
-                if (!isFlip7) return;
-                var v = setupDraft.flip7Variant || 'classic';
-                document.querySelectorAll('#setup-variant-pills [data-setup-variant]').forEach(function (b) {
-                    b.classList.toggle('active', b.getAttribute('data-setup-variant') === v);
-                });
-                document.getElementById('setup-variant-desc').textContent = FLIP7_VARIANT_INFO[v] || FLIP7_VARIANT_INFO.classic;
+                var isSkyjo = (activeGame === 'skyjo');
+                var flipBox = document.getElementById('setup-flip7-variant-box');
+                var skyBox = document.getElementById('setup-skyjo-variant-box');
+                flipBox.classList.toggle('hidden', !isFlip7);
+                skyBox.classList.toggle('hidden', !isSkyjo);
+
+                if (isFlip7) {
+                    var v = setupDraft.flip7Variant || 'classic';
+                    document.querySelectorAll('#setup-variant-pills [data-setup-variant]').forEach(function (b) {
+                        b.classList.toggle('active', b.getAttribute('data-setup-variant') === v);
+                    });
+                    document.getElementById('setup-variant-desc').textContent = FLIP7_VARIANT_INFO[v] || FLIP7_VARIANT_INFO.classic;
+                }
+                if (isSkyjo) {
+                    var sv = setupDraft.skyjoVariant || 'classic';
+                    document.querySelectorAll('#setup-skyjo-variant-pills [data-setup-skyjo-variant]').forEach(function (b) {
+                        b.classList.toggle('active', b.getAttribute('data-setup-skyjo-variant') === sv);
+                    });
+                    document.getElementById('setup-skyjo-variant-desc').textContent = SKYJO_VARIANT_INFO[sv] || SKYJO_VARIANT_INFO.classic;
+                }
             }
 
             function showSetupScreen() {
@@ -2315,6 +2366,7 @@
                 setupDraft = {
                     targetScore: state.targetScore || cfg.defaultTarget,
                     flip7Variant: state.flip7Variant || 'classic',
+                    skyjoVariant: state.skyjoVariant || 'classic',
                     players: state.players.map(function (p, i) {
                         return { id: i, name: p.name, color: p.color, avatar: p.avatar };
                     })
@@ -2417,6 +2469,7 @@
                 var target = parseInt(document.getElementById('setup-target-input').value, 10);
                 state.targetScore = (!isNaN(target) && target >= 10) ? target : GAME_CONFIG[activeGame].defaultTarget;
                 state.flip7Variant = setupDraft.flip7Variant || 'classic';
+                state.skyjoVariant = setupDraft.skyjoVariant || 'classic';
                 var newPlayers = setupDraft.players.map(function (p, i) {
                     return {
                         id: i,
@@ -2461,6 +2514,7 @@
                 var target = parseInt(document.getElementById('setup-target-input').value, 10);
                 state.targetScore = (!isNaN(target) && target >= 10) ? target : GAME_CONFIG[activeGame].defaultTarget;
                 state.flip7Variant = setupDraft.flip7Variant || 'classic';
+                state.skyjoVariant = setupDraft.skyjoVariant || 'classic';
                 state.players = setupDraft.players.map(function (p, i) {
                     return {
                         id: i,
@@ -2476,7 +2530,7 @@
                 resetInputsArray();
                 saveState();
                 showGameScreen();
-                var label = GAME_CONFIG[activeGame].label + (activeGame === 'flip7' && state.flip7Variant !== 'classic' ? ' Vengeance' : '');
+                var label = GAME_CONFIG[activeGame].label + (activeGame === 'flip7' && state.flip7Variant !== 'classic' ? ' Vengeance' : (activeGame === 'skyjo' && state.skyjoVariant === 'extension' ? ' Extension' : ''));
                 showToast(label + ' lancé (' + state.players.length + ' joueurs) !');
             }
 
@@ -2796,10 +2850,13 @@
             function renderGame() {
                 var isSkyjo = (activeGame === 'skyjo');
                 var v = state.flip7Variant || 'classic';
+                var isSkyExt = (isSkyjo && state.skyjoVariant === 'extension');
                 var variantLabel = (!isSkyjo && v !== 'classic')
                     ? (v === 'brutal' ? ' • 💀 Brutal' : ' • 🔥 Vengeance')
-                    : '';
-                document.getElementById('header-title').textContent = GAME_CONFIG[activeGame].label + ((!isSkyjo && v !== 'classic') ? ' Vengeance' : '');
+                    : (isSkyExt ? ' • ⭐ Extension' : '');
+                document.getElementById('header-title').textContent = isSkyExt
+                    ? 'Skyjo Extension'
+                    : (GAME_CONFIG[activeGame].label + ((!isSkyjo && v !== 'classic') ? ' Vengeance' : ''));
                 document.getElementById('header-subtitle').textContent = state.players.length + ' joueurs' + variantLabel + ' • Hors ligne';
                 var badge = document.getElementById('game-target-badge');
                 badge.textContent = (isSkyjo ? 'Limite : ' : 'Objectif : ') + state.targetScore + ' pts';
@@ -3126,11 +3183,19 @@
                CALCULATEUR DE MAIN (FLIP 7 & SKYJO — 100 % HORS LIGNE)
                ===================================================== */
             function skyjoCardClass(v) {
+                if (v <= -4) return 'sky-ext-neg';
                 if (v < 0) return 'sky-neg';
                 if (v === 0) return 'sky-zero';
                 if (v <= 4) return 'sky-low';
                 if (v <= 8) return 'sky-mid';
-                return 'sky-high';
+                if (v <= 12) return 'sky-high';
+                if (v === 13) return 'sky-ext-high';
+                return 'sky-ext-star';
+            }
+
+            function skyjoCardLabel(v, compact) {
+                if (v === 20) return compact ? '★ +20' : '★ Étoile (+20)';
+                return String(v);
             }
 
             function openFlip7Calc(idx) {
@@ -3211,10 +3276,12 @@
             function renderHandCalc() {
                 var isSkyjo = (activeGame === 'skyjo');
                 var variant = state.flip7Variant || 'classic';
+                var skyVariant = state.skyjoVariant || 'classic';
+                var isSkyExt = (isSkyjo && skyVariant === 'extension');
                 var isVeng = (!isSkyjo && (variant === 'vengeance' || variant === 'brutal'));
                 var p = state.players[calcCtx.idx] || state.players[0];
                 document.getElementById('calc-game-title').textContent = isSkyjo
-                    ? 'Main Skyjo'
+                    ? (isSkyExt ? 'Skyjo Extension' : 'Main Skyjo')
                     : (isVeng ? (variant === 'brutal' ? 'Vengeance Brutal' : 'Flip 7 Vengeance') : 'Main Flip 7');
                 document.getElementById('calc-player-name').textContent = p ? p.name : 'Joueur';
 
@@ -3236,9 +3303,19 @@
                 nextBtn.classList.toggle('skyjo', isSkyjo);
 
                 if (isSkyjo) {
-                    var skyVals = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                    document.querySelectorAll('#calc-skyjo-variant-pills [data-calc-skyjo-variant]').forEach(function (b) {
+                        b.classList.toggle('active', b.getAttribute('data-calc-skyjo-variant') === skyVariant);
+                    });
+                    document.getElementById('calc-skyjo-label').textContent = isSkyExt
+                        ? 'Touchez chaque carte restante (-4 à 13 & ★ +20)'
+                        : 'Touchez chaque carte de la main (-2 à 12)';
+
+                    var skyVals = isSkyExt
+                        ? [-4, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 20]
+                        : [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
                     document.getElementById('calc-skyjo-grid').innerHTML = skyVals.map(function (v) {
-                        return '<button type="button" class="calc-card-btn ' + skyjoCardClass(v) + '" data-sky-add="' + v + '">' + v + '</button>';
+                        var spanStyle = (v === 20) ? ' style="grid-column: span 3;"' : '';
+                        return '<button type="button" class="calc-card-btn ' + skyjoCardClass(v) + '" data-sky-add="' + v + '"' + spanStyle + '>' + skyjoCardLabel(v, false) + '</button>';
                     }).join('');
 
                     var cards = calcCtx.skyCards || [];
@@ -3248,13 +3325,24 @@
                         trayEl.innerHTML = '<span style="font-size:12px; color:var(--muted);">Aucune carte sélectionnée</span>';
                     } else {
                         trayEl.innerHTML = cards.map(function (v, i) {
-                            return '<button type="button" class="sky-card-chip ' + skyjoCardClass(v) + '" data-sky-rem="' + i + '" title="Retirer">' + v + ' <span style="opacity:0.7; font-size:10px;">×</span></button>';
+                            return '<button type="button" class="sky-card-chip ' + skyjoCardClass(v) + '" data-sky-rem="' + i + '" title="Retirer">' + skyjoCardLabel(v, true) + ' <span style="opacity:0.7; font-size:10px;">×</span></button>';
                         }).join('');
+                    }
+
+                    var skyHint = document.getElementById('calc-skyjo-ext-hint');
+                    if (isSkyExt) {
+                        skyHint.classList.remove('hidden');
+                        skyHint.innerHTML = '⭐ <strong>Extension Skyjo</strong> : <strong>-4</strong> (-4 pts) • <strong>13</strong> (+13 pts, regardez 1 carte cachée dès qu\'elle est révélée) • <strong>★ Étoile</strong> (joker de colonne, mais vaut <strong>+20 pts</strong> si elle reste en main).';
+                    } else {
+                        skyHint.classList.add('hidden');
                     }
 
                     var skyTotal = cards.reduce(function (a, b) { return a + b; }, 0);
                     document.getElementById('calc-formula').textContent = cards.length
-                        ? cards.map(function (v, i) { return (i > 0 && v >= 0 ? '+' : '') + v; }).join(' ')
+                        ? cards.map(function (v, i) {
+                            if (v === 20) return (i > 0 ? '+' : '') + '20(★)';
+                            return (i > 0 && v >= 0 ? '+' : '') + v;
+                        }).join(' ')
                         : 'Touchez les cartes du joueur';
                     document.getElementById('calc-total').textContent = String(skyTotal);
                 } else {
@@ -3922,6 +4010,13 @@
                 renderSetupVariant();
             });
 
+            document.getElementById('setup-skyjo-variant-pills').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-setup-skyjo-variant]');
+                if (!btn) return;
+                setupDraft.skyjoVariant = btn.getAttribute('data-setup-skyjo-variant');
+                renderSetupVariant();
+            });
+
             document.getElementById('inputs-tbody').addEventListener('input', function (e) {
                 if (!e.target.classList.contains('score-input')) return;
                 var idx = Number(e.target.getAttribute('data-idx'));
@@ -3971,6 +4066,17 @@
                 if (state.flip7Variant === 'classic') {
                     calcCtx.numbers = calcCtx.numbers.filter(function (n) { return n <= 12; });
                     calcCtx.lucky13 = false;
+                }
+                saveState();
+                renderGame();
+                renderHandCalc();
+            });
+            document.getElementById('calc-skyjo-variant-pills').addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-calc-skyjo-variant]');
+                if (!btn) return;
+                state.skyjoVariant = btn.getAttribute('data-calc-skyjo-variant');
+                if (state.skyjoVariant === 'classic' && Array.isArray(calcCtx.skyCards)) {
+                    calcCtx.skyCards = calcCtx.skyCards.filter(function (v) { return v >= -2 && v <= 12; });
                 }
                 saveState();
                 renderGame();
